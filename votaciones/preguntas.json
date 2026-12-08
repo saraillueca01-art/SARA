@@ -56,14 +56,14 @@
     {
       "nom": "👀 Amb noms i cognoms",
       "preguntes": [
-        { "text": "Quin va ser el primer xic que li va agradar a {X}?", "tipus": "oberta" },
-        { "text": "On vam conéixer {X}?", "tipus": "oberta" },
-        { "text": "Quin és el major vici de {X}?", "tipus": "oberta" },
-        { "text": "Quina és la frase que més diu {X}?", "tipus": "oberta" },
-        { "text": "Quin és el major ridícul que ha fet {X}?", "tipus": "oberta" },
-        { "text": "Quin és el menjar preferit de {X}?", "tipus": "oberta" },
-        { "text": "Quina va ser l'última obsessió de {X}?", "tipus": "oberta" },
-        { "text": "Quin és el major red flag de {X}?", "tipus": "oberta" }
+        "Qui va tindre el primer crush més vergonyós?",
+        "Qui és la que fa més temps que coneixem?",
+        "Qui té el vici més raro?",
+        "Qui té una frase que repeteix a totes hores?",
+        "Qui ha fet el major ridícul davant de tot el grup?",
+        "Qui és la que més menja?",
+        "Qui canvia més d'obsessió cada setmana?",
+        "Qui té més red flags?"
       ]
     },
     {
@@ -84,13 +84,13 @@
     {
       "nom": "😂 Cultura general del grup",
       "preguntes": [
-        { "text": "Quin ha sigut el nostre viatge més desastrós?", "tipus": "oberta" },
-        { "text": "Quina és la frase mítica del grup?", "tipus": "oberta" },
-        { "text": "Quin és el lloc on més solem quedar?", "tipus": "oberta" },
+        "Qui tenia la culpa del nostre viatge més desastrós?",
+        "Qui va dir la frase mítica del grup?",
+        "Qui proposa sempre el lloc on quedar?",
         "Qui va ser l'última a incorporar-se al grup?",
-        { "text": "Quina és l'anècdota que sempre acabem recordant?", "tipus": "oberta" },
-        { "text": "Quin és el major secret que totes coneixem (i podem contar)?", "tipus": "oberta" },
-        { "text": "Quina cançó ens representa com a grup?", "tipus": "oberta" }
+        "Qui és la protagonista de l'anècdota que sempre acabem recordant?",
+        "Qui guarda més secrets del grup?",
+        "Qui posa sempre la música a les festes?"
       ]
     }
   ]
