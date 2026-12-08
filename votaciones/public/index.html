@@ -19,8 +19,9 @@
   .lado { display: flex; flex-direction: column; gap: 3vh; max-width: 52vw; }
   .chips { display: flex; flex-wrap: wrap; gap: 0.8vw; justify-content: center; }
   .lado .chips { justify-content: flex-start; }
-  .chip { font-size: 1.8vw; padding: 0.45em 0.9em; border-radius: 999px; background: var(--c, var(--tarjeta)); font-weight: 700; animation: entra 0.4s; display: flex; align-items: center; gap: 0.4em; }
+  .chip { font-size: 1.8vw; padding: 0.25em 0.9em 0.25em 0.25em; border-radius: 999px; background: var(--c, var(--tarjeta)); font-weight: 700; animation: entra 0.4s; display: flex; align-items: center; gap: 0.4em; }
   .chip.off { opacity: 0.35; }
+  .chip.pendent .av { opacity: .35; filter: grayscale(1); }
   .chip.pendent { background: transparent; border: 2px dashed rgba(255,255,255,.3); color: rgba(255,255,255,.45); animation: none; }
   .chip.votado::after { content: '✓'; }
   .chip .x { font-size: 0.7em; opacity: 0; cursor: pointer; }
@@ -34,27 +35,30 @@
   .prota { font-size: 2vw; background: var(--acento); color: #2a0f4a; padding: 0.4em 1em; border-radius: 999px; font-weight: 800; }
 
   /* Resultats de vot */
-  .barras { width: 80vw; display: flex; flex-direction: column; gap: 1vh; }
+  .barras { width: 80vw; display: flex; flex-direction: column; gap: 0.8vh; }
   .fila { display: grid; grid-template-columns: 16vw 1fr 4vw; align-items: center; gap: 1.5vw; font-size: 2.1vw; font-weight: 700; }
-  .fila .nombre { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fila .nombre { display: flex; align-items: center; justify-content: flex-end; gap: .6vw; white-space: nowrap; }
   .pista { height: 3.6vh; background: var(--tarjeta); border-radius: 1vh; overflow: hidden; }
   .relleno { height: 100%; width: 0; background: var(--c); border-radius: 1vh; transition: width 1s cubic-bezier(.2,.8,.2,1); }
-  .fila.ganadora .nombre::before { content: '👑 '; }
+  .fila.ganadora .nombre::before { content: '👑'; }
   .fila.ganadora { animation: late 0.8s 1s 2; }
-  .ganadora-txt { font-size: 3.2vw; font-weight: 900; color: var(--acento); }
+  .ganadora-txt { font-size: 3.2vw; font-weight: 900; color: var(--acento); display: flex; align-items: center; gap: 1.2vw; }
+  .ganadora-txt .av { animation: late 0.8s 0.6s 2; }
 
   /* Resultats de resposta oberta */
   .targetes { width: 90vw; display: grid; grid-template-columns: repeat(auto-fit, minmax(26vw, 1fr)); gap: 1.4vw; }
   .targeta { background: var(--tarjeta); border-left: 0.6vw solid var(--c); border-radius: 1.2vw; padding: 1.2vw 1.5vw; animation: entra .5s backwards; }
   .targeta .t { font-size: 1.9vw; font-weight: 700; line-height: 1.2; }
-  .targeta .qui { font-size: 1.3vw; color: var(--suave); margin-top: .6vh; }
+  .targeta .qui { font-size: 1.3vw; color: var(--suave); margin-top: .8vh; display: flex; align-items: center; gap: .5vw; }
+  .targeta.prota-resp .qui { justify-content: center; }
   .targeta.prota-resp { grid-column: 1 / -1; background: var(--acento); color: #2a0f4a; border-left-color: #2a0f4a; text-align: center; }
   .targeta.prota-resp .t { font-size: 2.8vw; }
   .targeta.prota-resp .qui { color: #2a0f4a; font-weight: 700; }
 
   /* Final */
   .podio { display: flex; align-items: flex-end; gap: 2vw; }
-  .escalon { width: 18vw; text-align: center; font-size: 2.5vw; font-weight: 800; }
+  .escalon { width: 18vw; text-align: center; font-size: 2.5vw; font-weight: 800; display: flex; flex-direction: column; align-items: center; gap: .6vh; }
+  .escalon .bloque { width: 100%; }
   .escalon .bloque { background: var(--c); border-radius: 1.5vw 1.5vw 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 2vh; font-size: 5vw; }
   .resto { color: var(--suave); font-size: 1.8vw; text-align: center; }
 
@@ -92,6 +96,9 @@ const colorDe = nom => {
   return 'c' + (Math.max(i, 0) % 10);
 };
 
+const foto = nom => { const k = Object.keys(estat.fotos || {}).find(n => n.toLowerCase() === String(nom).toLowerCase()); return k ? estat.fotos[k] : null; };
+const av = (nom, mida) => `<span class="av ${colorDe(nom)}" style="--s:${mida}" data-i="${esc(String(nom).trim().charAt(0).toUpperCase())}">${foto(nom) ? `<img src="/${esc(foto(nom))}" alt="" onerror="this.remove()">` : ''}</span>`;
+
 socket.on('estat', s => {
   const canvi = !estat || estat.fase !== s.fase || estat.index !== s.index;
   estat = s; pintar(canvi);
@@ -100,7 +107,7 @@ socket.on('estat', s => {
 function chips(ambResposta) {
   return `<div class="chips">${estat.jugadores.map(j => `
     <div class="chip ${colorDe(j.nom)} ${j.connectada ? '' : 'off'} ${ambResposta && j.haRespost ? 'votado' : ''}">
-      ${esc(j.nom)} ${estat.fase === 'lobby' ? `<span class="x" onclick="expulsar('${j.id}')">✕</span>` : ''}
+      ${av(j.nom, '2.6vw')}${esc(j.nom)} ${estat.fase === 'lobby' ? `<span class="x" onclick="expulsar('${j.id}')">✕</span>` : ''}
     </div>`).join('')}</div>`;
 }
 
@@ -132,8 +139,8 @@ function pintar(canvi = true) {
           <p class="sub" style="text-align:left">Escaneja el QR amb el mòbil i tria el teu nom</p>
           <p class="sub" style="text-align:left"><b>${s.jugadores.length}</b> dins · ${s.total} preguntes</p>
           <div class="chips">
-            ${s.jugadores.map(j => `<div class="chip ${colorDe(j.nom)} ${j.connectada ? '' : 'off'}">${esc(j.nom)} <span class="x" onclick="expulsar('${j.id}')">✕</span></div>`).join('')}
-            ${falten.map(n => `<div class="chip pendent">${esc(n)}</div>`).join('')}
+            ${s.jugadores.map(j => `<div class="chip ${colorDe(j.nom)} ${j.connectada ? '' : 'off'}">${av(j.nom, '2.6vw')}${esc(j.nom)} <span class="x" onclick="expulsar('${j.id}')">✕</span></div>`).join('')}
+            ${falten.map(n => `<div class="chip pendent ${colorDe(n)}">${av(n, '2.6vw')}${esc(n)}</div>`).join('')}
           </div>
         </div>
       </div>`;
@@ -142,6 +149,7 @@ function pintar(canvi = true) {
     app.innerHTML = `
       <div class="pantalla pregunta">
         ${capcalera(s)}
+        ${s.tipus === 'oberta' && s.protagonista ? av(s.protagonista, '20vh') : ''}
         <h1>${esc(s.pregunta)}</h1>
         ${s.tipus === 'oberta' ? `<div class="prota">✍️ Escriviu la resposta al mòbil${s.protagonista ? ` · ${esc(s.protagonista)}, tu posa la de veritat 🤭` : ''}</div>` : ''}
         <div class="contador">${s.numRespostes}<span style="font-size:.4em;color:var(--suave)"> / ${connectades}</span></div>
@@ -158,7 +166,7 @@ function pintar(canvi = true) {
         ${r.length ? `<div class="targetes">${r.map((x, i) => `
           <div class="targeta ${colorDe(x.nom)} ${x.esProta ? 'prota-resp' : ''}" style="animation-delay:${i * 0.15}s">
             <div class="t">${esc(x.text)}</div>
-            <div class="qui">${x.esProta ? '✅ La resposta de ' + esc(x.nom) : '— ' + esc(x.nom)}</div>
+            <div class="qui">${av(x.nom, x.esProta ? '5vh' : '3.4vh')}${x.esProta ? '✅ La resposta de ' + esc(x.nom) : esc(x.nom)}</div>
           </div>`).join('')}</div>` : '<div class="ganadora-txt">Ningú ha respost 🙈</div>'}
       </div>`;
   } else if (s.fase === 'resultats') {
@@ -170,10 +178,10 @@ function pintar(canvi = true) {
       <div class="pantalla">
         ${capcalera(s)}
         <h1 style="font-size:3vw">${esc(s.pregunta)}</h1>
-        <div class="ganadora-txt">${top.length ? (top.length > 1 ? 'Empat: ' : '') + top.map(esc).join(' i ') + ' 🎉' : 'Ningú ha votat 🙈'}</div>
+        <div class="ganadora-txt">${top.length ? top.map(n => av(n, '12vh')).join('') + (top.length > 1 ? 'Empat: ' : '') + top.map(esc).join(' i ') + ' 🎉' : 'Ningú ha votat 🙈'}</div>
         <div class="barras">${ordre.map(([nom, n]) => `
           <div class="fila ${colorDe(nom)} ${top.includes(nom) ? 'ganadora' : ''}">
-            <div class="nombre">${esc(nom)}</div>
+            <div class="nombre">${av(nom, '4.2vh')}${esc(nom)}</div>
             <div class="pista"><div class="relleno" data-w="${n / max * 100}"></div></div>
             <div>${n}</div>
           </div>`).join('')}
@@ -184,13 +192,13 @@ function pintar(canvi = true) {
   } else if (s.fase === 'final') {
     const r = s.ranquing;
     const podi = [r[1], r[0], r[2]].filter(Boolean);
-    const altures = { 0: '36vh', 1: '26vh', 2: '18vh' };
+    const altures = { 0: '26vh', 1: '18vh', 2: '12vh' };
     app.innerHTML = `
       <div class="pantalla">
         <h1>🏆 La més votada de la nit 🏆</h1>
         <div class="podio">${podi.map(p => { const pos = r.indexOf(p); return `
           <div class="escalon ${colorDe(p.nom)}">
-            <div>${esc(p.nom)}</div><div style="font-size:.7em;color:var(--suave)">${vots(p.vots)}</div>
+            ${av(p.nom, pos === 0 ? '16vh' : '12vh')}<div>${esc(p.nom)}</div><div style="font-size:.7em;color:var(--suave)">${vots(p.vots)}</div>
             <div class="bloque" style="height:${altures[pos]}">${['🥇','🥈','🥉'][pos]}</div>
           </div>`; }).join('')}
         </div>

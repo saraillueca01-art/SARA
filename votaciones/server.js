@@ -31,7 +31,7 @@ function carregarConfig() {
       preguntes.push(obj);
     }
   }
-  return { noms: raw.noms || [], preguntes };
+  return { noms: raw.noms || [], fotos: raw.fotos || {}, preguntes };
 }
 
 // ---------- Estat de la partida ----------
@@ -39,6 +39,7 @@ const config = carregarConfig();
 const estat = {
   fase: 'lobby', // lobby | pregunta | resultats | final
   noms: config.noms,
+  fotos: config.fotos,
   preguntes: config.preguntes,
   index: -1,
   text: null, // text de la pregunta actual (amb {X} ja substituït)
@@ -90,6 +91,7 @@ function snapshot() {
     index: estat.index,
     total: estat.preguntes.length,
     noms: estat.noms,
+    fotos: estat.fotos,
     pregunta: p ? estat.text : null,
     categoria: p ? p.categoria : null,
     tipus: p ? p.tipus : null,
@@ -257,6 +259,7 @@ io.on('connection', (socket) => {
     const c = carregarConfig();
     Object.assign(estat, {
       noms: c.noms,
+      fotos: c.fotos,
       preguntes: c.preguntes,
       fase: 'lobby',
       index: -1,

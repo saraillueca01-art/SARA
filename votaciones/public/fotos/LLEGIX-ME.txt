@@ -1,0 +1,2 @@
+Posa ací les fotos de cada una (quadrades, .jpg) amb el nom que indica "fotos" a preguntas.json.
+Si una no té foto, ix la inicial del seu nom.

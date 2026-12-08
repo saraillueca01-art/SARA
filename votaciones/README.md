@@ -30,4 +30,10 @@ Tot està a `preguntas.json`:
     `{X}` es canvia per una jugadora a l'atzar (cada vegada una diferent); ella escriu la resposta de veritat i ix destacada.
   - Amb opcions pròpies: `{ "text": "Quin pla preferiu?", "opcions": ["Sopar", "Discoteca"] }`
 
+### Fotos de cada una
+
+Les cares van a `public/fotos/` amb el nom de fitxer que indica `fotos` a `preguntas.json`
+(per exemple `public/fotos/emma.jpg`). Millor si són quadrades. Si una no té foto, ix la inicial del seu nom.
+Les fotos **no es pugen a GitHub** (estan al `.gitignore`), així que cal copiar-les a mà al portàtil.
+
 Després d'editar, prem **Reiniciar** a la tele (no cal reiniciar el servidor).

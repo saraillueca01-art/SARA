@@ -1,5 +1,17 @@
 {
   "noms": ["Emma", "Sara I", "Sara S", "Ann", "Natalia", "Rocio", "Lau", "Arantxa", "Luz", "Toni"],
+  "fotos": {
+    "Emma": "fotos/emma.jpg",
+    "Sara I": "fotos/sara-i.jpg",
+    "Sara S": "fotos/sara-s.jpg",
+    "Ann": "fotos/ann.jpg",
+    "Natalia": "fotos/natalia.jpg",
+    "Rocio": "fotos/rocio.jpg",
+    "Lau": "fotos/lau.jpg",
+    "Arantxa": "fotos/arantxa.jpg",
+    "Luz": "fotos/luz.jpg",
+    "Toni": "fotos/toni.jpg"
+  },
   "categories": [
     {
       "nom": "💗 Quant ens coneixem?",

@@ -10,7 +10,7 @@
   body { min-height: 100%; }
   main { max-width: 480px; margin: 0 auto; padding: 24px 18px 40px; display: flex; flex-direction: column; gap: 16px; min-height: 100vh; }
   .cabecera { display: flex; justify-content: space-between; align-items: center; color: var(--suave); font-size: 14px; gap: 8px; }
-  .yo { background: var(--tarjeta); padding: 6px 12px; border-radius: 999px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .yo { display: flex; align-items: center; gap: 8px; background: var(--tarjeta); padding: 4px 12px 4px 4px; border-radius: 999px; font-weight: 700; color: #fff; white-space: nowrap; }
   .cat { font-size: 13px; font-weight: 700; color: var(--acento); }
   h1 { margin: 0; font-size: 25px; line-height: 1.2; }
   .centro { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; animation: entra .3s; }
@@ -21,7 +21,8 @@
   input:focus, textarea:focus { outline: none; border-color: var(--acento); }
   .error { color: #ff8fa3; min-height: 1.2em; font-weight: 600; }
   .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; animation: entra .3s; width: 100%; }
-  .opciones button { background: var(--c); color: #fff; font-size: 19px; padding: 22px 8px; border-radius: 18px; box-shadow: 0 5px 0 rgba(0,0,0,.25); text-shadow: 0 1px 2px rgba(0,0,0,.3); word-break: break-word; }
+  .opciones button .av { --s: 64px; border-color: rgba(255,255,255,.9); }
+  .opciones button { display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--c); color: #fff; font-size: 19px; padding: 14px 8px; border-radius: 18px; box-shadow: 0 5px 0 rgba(0,0,0,.25); text-shadow: 0 1px 2px rgba(0,0,0,.3); word-break: break-word; }
   .opciones button.elegida { outline: 4px solid #fff; outline-offset: 2px; }
   .opciones.bloqueada button:not(.elegida) { opacity: .35; }
   .opciones button:disabled { opacity: .25; box-shadow: none; }
@@ -42,6 +43,8 @@
 const socket = io();
 const vista = document.getElementById('vista');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const foto = nom => { const k = Object.keys(estat.fotos || {}).find(n => n.toLowerCase() === String(nom).toLowerCase()); return k ? estat.fotos[k] : null; };
+const av = (nom, mida, cls = '') => `<span class="av ${cls}" style="--s:${mida}" data-i="${esc(String(nom).trim().charAt(0).toUpperCase())}">${foto(nom) ? `<img src="/${esc(foto(nom))}" alt="" onerror="this.remove()">` : ''}</span>`;
 const colorDe = (nom, i) => {
   const k = estat.noms.findIndex(n => n.toLowerCase() === String(nom).toLowerCase());
   return 'c' + ((k >= 0 ? k : i) % 10);
@@ -87,7 +90,7 @@ function pintar(forcar = false) {
   if (!estat) return;
   const s = estat;
   const yo = document.getElementById('yo');
-  yo.textContent = meuNom || ''; yo.classList.toggle('oculto', !meuNom);
+  yo.innerHTML = meuNom ? av(meuNom, '30px', colorDe(meuNom, 0)) + esc(meuNom) : ''; yo.classList.toggle('oculto', !meuNom);
   document.getElementById('progres').textContent = s.index >= 0 && s.fase !== 'final' ? `Pregunta ${s.index + 1}/${s.total}` : '';
 
   const ocupats = s.jugadores.filter(j => j.connectada).map(j => j.nom.toLowerCase());
@@ -113,7 +116,7 @@ function pintar(forcar = false) {
         <div class="grande">👋</div>
         <h1>Qui eres?</h1>
         <div class="opciones">${s.noms.map((n, i) => `
-          <button class="${colorDe(n, i)}" data-n="${esc(n)}" ${ocupats.includes(n.toLowerCase()) ? 'disabled' : ''}>${esc(n)}</button>`).join('')}
+          <button class="${colorDe(n, i)}" data-n="${esc(n)}" ${ocupats.includes(n.toLowerCase()) ? 'disabled' : ''}>${av(n, '64px')}${esc(n)}</button>`).join('')}
         </div>
         <button class="altre" id="altre">No estic a la llista</button>
         <div class="error" id="error"></div>
@@ -133,7 +136,7 @@ function pintar(forcar = false) {
   } else if (s.fase === 'pregunta' && s.tipus === 'oberta') {
     const soc = s.protagonista === meuNom;
     vista.innerHTML = `
-      ${cat}<h1>${esc(s.pregunta)}</h1>
+      ${cat}${s.protagonista ? `<div style="text-align:center">${av(s.protagonista, '90px', colorDe(s.protagonista, 0))}</div>` : ''}<h1>${esc(s.pregunta)}</h1>
       ${soc ? '<div class="avis">🤭 Aquesta va de tu! Escriu la resposta de veritat</div>' : ''}
       ${resposta ? `<div class="enviada">“${esc(resposta)}”</div>${info}` : `
         <form id="formResp" style="display:flex;flex-direction:column;gap:12px">
@@ -147,7 +150,7 @@ function pintar(forcar = false) {
       ${cat}<h1>${esc(s.pregunta)}</h1>
       ${resposta ? info : '<p class="sub">Toca per a votar</p>'}
       <div class="opciones ${resposta ? 'bloqueada' : ''}">
-        ${s.opcions.map((o, i) => `<button class="${colorDe(o, i)} ${resposta === o ? 'elegida' : ''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}
+        ${s.opcions.map((o, i) => `<button class="${colorDe(o, i)} ${resposta === o ? 'elegida' : ''}" data-o="${esc(o)}">${s.jugadores.some(j => j.nom === o) ? av(o, '64px') : ''}${esc(o)}</button>`).join('')}
       </div>`;
     vista.querySelectorAll('[data-o]').forEach(b => b.onclick = () => respondre(b.dataset.o));
   } else if (s.fase === 'resultats' && s.tipus === 'oberta') {
@@ -159,7 +162,7 @@ function pintar(forcar = false) {
     const top = max > 0 ? Object.keys(s.recompte).filter(k => s.recompte[k] === max) : [];
     const socJo = top.includes(meuNom);
     vista.innerHTML = `<div class="centro">
-      <div class="grande">${socJo ? '😱' : '👀'}</div>
+      ${top.length ? `<div style="display:flex;gap:10px">${top.map(n => av(n, '110px', colorDe(n, 0))).join('')}</div>` : '<div class="grande">👀</div>'}
       <h1>${socJo ? 'T\'han votat a tu!' : top.length ? 'Ha guanyat ' + top.map(esc).join(' i ') : 'Ningú ha votat'}</h1>
       <p class="sub">${resposta ? 'Tu has votat ' + esc(resposta) : 'No has arribat a votar'}</p>
       <p class="sub">Mira la tele 📺</p></div>`;

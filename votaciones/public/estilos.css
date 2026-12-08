@@ -31,3 +31,11 @@ button.secundario { background: var(--tarjeta); color: var(--texto); }
 
 @keyframes entra { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: none; } }
 @keyframes late { 50% { transform: scale(1.06); } }
+
+/* Cara de cada jugadora (si no hi ha foto, ix la inicial) */
+.av { --s: 48px; width: var(--s); height: var(--s); border-radius: 50%; background: var(--c, #8338ec);
+  border: calc(var(--s) * .07) solid var(--c, #fff); position: relative; overflow: hidden; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: #fff;
+  font-size: calc(var(--s) * .45); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+.av::before { content: attr(data-i); }
+.av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

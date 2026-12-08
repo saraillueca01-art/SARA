@@ -1,1 +1,4 @@
 node_modules/
+# Fotos de les amigues: no es pugen a GitHub (el repositori és públic)
+public/fotos/*
+!public/fotos/LLEGIX-ME.txt
