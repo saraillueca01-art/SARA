@@ -2,6 +2,20 @@
 
 Estil Kahoot: la **tele** mostra les preguntes i cadascuna **vota des del mòbil** escanejant un QR.
 
+## Com fer-ho realitat (la nit del joc)
+
+Necessiteu: un portàtil (Windows o Mac), un cable HDMI per a la tele i que tots els mòbils estiguen a **la mateixa WiFi** que el portàtil.
+
+1. **Només la primera vegada:** instal·la Node.js des de https://nodejs.org (botó «LTS», tot «Següent»).
+2. Descomprimeix el paquet del joc en una carpeta del portàtil.
+3. Doble clic en **`iniciar-windows.bat`** (Windows) o **`iniciar-mac.command`** (Mac).
+   - Windows: si ix un avís del tallafoc, marca «Xarxes privades» i prem **Permetre l'accés** (si no, els mòbils no podran entrar).
+   - Mac: si diu que no es pot obrir, clic dret al fitxer → **Obrir** → **Obrir**.
+4. S'obri sol el navegador amb la pantalla de la tele. Connecta el portàtil a la tele i prem **F** (pantalla completa).
+5. Cadascuna escaneja el QR i toca la seua cara. A jugar!
+
+No tanques la finestra negra mentre jugueu.
+
 ## Com jugar
 
 1. Al portàtil connectat a la tele (i a la **mateixa WiFi** que els mòbils):

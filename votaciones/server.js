@@ -159,12 +159,16 @@ function totesHanRespost() {
 
 // ---------- URL pública per al QR ----------
 function ipLocal() {
-  for (const ifaces of Object.values(os.networkInterfaces())) {
+  // Tria la IP de la WiFi de casa (192.168.x.x, després 10.x, després 172.x), no la d'una VPN o màquina virtual
+  const ips = [];
+  for (const [nom, ifaces] of Object.entries(os.networkInterfaces())) {
     for (const i of ifaces || []) {
-      if (i.family === 'IPv4' && !i.internal) return i.address;
+      if (i.family === 'IPv4' && !i.internal && !/vethernet|virtual|vmware|vbox|docker|utun|tailscale/i.test(nom)) ips.push(i.address);
     }
   }
-  return 'localhost';
+  const prio = (ip) => (ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : ip.startsWith('172.') ? 2 : 3);
+  ips.sort((a, b) => prio(a) - prio(b));
+  return ips[0] || 'localhost';
 }
 const URL_JUGAR = process.env.PUBLIC_URL
   ? process.env.PUBLIC_URL.replace(/\/$/, '') + '/play'
@@ -273,8 +277,21 @@ io.on('connection', (socket) => {
   });
 });
 
+server.on('error', (e) => {
+  if (e.code === 'EADDRINUSE') console.log(`\n  ⚠️  El joc ja està obert en una altra finestra (port ${PORT}). Tanca-la i torna a provar.\n`);
+  else console.error(e);
+  process.exit(1);
+});
+
 server.listen(PORT, () => {
   console.log('\n  🎉 Joc preparat');
   console.log(`  📺 Tele (obri açò al navegador de la tele/portàtil): http://localhost:${PORT}`);
   console.log(`  📱 Mòbils (el QR apunta ací):                        ${URL_JUGAR}\n`);
+  console.log('  Per a tancar el joc, tanca aquesta finestra.\n');
+  // Amb ABRIR=1 (ho posen els fitxers d'iniciar) s'obri sol el navegador amb la pantalla de la tele
+  if (process.env.ABRIR) {
+    const url = `http://localhost:${PORT}`;
+    const cmd = process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
+    require('child_process').exec(cmd, () => {});
+  }
 });
