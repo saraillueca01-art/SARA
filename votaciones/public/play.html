@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#2a0f4a">
+<title>Votar 📱</title>
+<link rel="stylesheet" href="/estilos.css">
+<style>
+  body { min-height: 100%; }
+  main { max-width: 480px; margin: 0 auto; padding: 24px 18px 40px; display: flex; flex-direction: column; gap: 18px; min-height: 100vh; }
+  .cabecera { display: flex; justify-content: space-between; align-items: center; color: var(--suave); font-size: 14px; }
+  .yo { background: var(--tarjeta); padding: 6px 12px; border-radius: 999px; font-weight: 700; color: #fff; }
+  h1 { margin: 0; font-size: 26px; line-height: 1.2; }
+  .centro { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; animation: entra .3s; }
+  .grande { font-size: 64px; }
+  input { font: inherit; font-size: 22px; width: 100%; padding: 16px; border-radius: 14px; border: 2px solid transparent; background: #fff; color: #2a0f4a; text-align: center; }
+  input:focus { outline: none; border-color: var(--acento); }
+  .error { color: #ff8fa3; min-height: 1.2em; font-weight: 600; }
+  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; animation: entra .3s; }
+  .opciones button { background: var(--c); color: #fff; font-size: 20px; padding: 26px 10px; border-radius: 18px; box-shadow: 0 5px 0 rgba(0,0,0,.25); text-shadow: 0 1px 2px rgba(0,0,0,.3); word-break: break-word; }
+  .opciones button.elegida { outline: 4px solid #fff; outline-offset: 2px; }
+  .opciones.bloqueada button:not(.elegida) { opacity: .35; }
+  .sub { color: var(--suave); margin: 0; }
+</style>
+</head>
+<body>
+<main>
+  <div class="cabecera"><span id="progreso"></span><span class="yo oculto" id="yo"></span></div>
+  <div id="vista" style="display:contents"></div>
+</main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const vista = document.getElementById('vista');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Identificador guardado en el móvil para no perder la sesión si se bloquea la pantalla
+let miId = localStorage.getItem('jugadoraId');
+if (!miId) { miId = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('jugadoraId', miId); }
+let miNombre = null;
+let miVoto = null;
+let estado = null;
+let indiceVisto = null;
+
+socket.on('connect', () => {
+  socket.emit('reconectar', { id: miId }, r => {
+    if (r.ok) { miNombre = r.nombre; miVoto = r.voto; }
+    pintar();
+  });
+});
+socket.on('estado', s => {
+  if (s.indice !== indiceVisto) { miVoto = null; indiceVisto = s.indice; }
+  estado = s; pintar();
+});
+socket.on('expulsada', id => { if (id === miId) { miNombre = null; pintar(); } });
+
+function unirse(e) {
+  e.preventDefault();
+  const nombre = document.getElementById('nombre').value;
+  socket.emit('unirse', { id: miId, nombre }, r => {
+    if (r.ok) { miNombre = r.nombre; pintar(); }
+    else document.getElementById('error').textContent = r.error;
+  });
+}
+
+function votar(opcion) {
+  if (miVoto) return;
+  miVoto = opcion; pintar();
+  if (navigator.vibrate) navigator.vibrate(40);
+  socket.emit('votar', opcion, r => { if (!r.ok) { miVoto = null; pintar(); } });
+}
+
+function pintar() {
+  if (!estado) return;
+  const s = estado;
+  const yo = document.getElementById('yo');
+  yo.textContent = miNombre || ''; yo.classList.toggle('oculto', !miNombre);
+  document.getElementById('progreso').textContent = s.indice >= 0 && s.fase !== 'final' ? `Pregunta ${s.indice + 1}/${s.total}` : '';
+
+  if (!miNombre) {
+    if (document.getElementById('nombre')) return; // no borrar lo que se está escribiendo
+    vista.innerHTML = `
+      <form class="centro" onsubmit="unirse(event)">
+        <div class="grande">👋</div>
+        <h1>¿Quién eres?</h1>
+        <input id="nombre" maxlength="20" placeholder="Tu nombre" autocomplete="off" autofocus>
+        <button style="width:100%;font-size:20px">Entrar</button>
+        <div class="error" id="error"></div>
+      </form>`;
+    return;
+  }
+
+  if (s.fase === 'lobby') {
+    vista.innerHTML = `<div class="centro"><div class="grande">🥂</div><h1>¡Dentro, ${esc(miNombre)}!</h1><p class="sub">Mira la tele, la partida empieza enseguida.</p></div>`;
+  } else if (s.fase === 'pregunta') {
+    const colores = Object.fromEntries(s.jugadoras.map((j, i) => [j.nombre, i]));
+    vista.innerHTML = `
+      <h1>${esc(s.pregunta)}</h1>
+      <p class="sub">${miVoto ? '¡Voto enviado! Esperando al resto… (' + s.numVotos + ' votos)' : 'Toca para votar'}</p>
+      <div class="opciones ${miVoto ? 'bloqueada' : ''}">
+        ${s.opciones.map((o, i) => `<button class="c${(o in colores ? colores[o] : i) % 10} ${miVoto === o ? 'elegida' : ''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}
+      </div>`;
+    vista.querySelectorAll('.opciones button').forEach(b => b.onclick = () => votar(b.dataset.o));
+  } else if (s.fase === 'resultados') {
+    const max = Math.max(...Object.values(s.recuento));
+    const top = max > 0 ? Object.keys(s.recuento).filter(k => s.recuento[k] === max) : [];
+    const soyYo = top.includes(miNombre);
+    vista.innerHTML = `<div class="centro">
+      <div class="grande">${soyYo ? '😱' : '👀'}</div>
+      <h1>${soyYo ? '¡Te han votado a ti!' : top.length ? 'Ha ganado ' + top.map(esc).join(' y ') : 'Nadie ha votado'}</h1>
+      <p class="sub">${miVoto ? 'Tú votaste a ' + esc(miVoto) : 'No llegaste a votar'}</p>
+      <p class="sub">Mira la tele 📺</p></div>`;
+  } else if (s.fase === 'final') {
+    const pos = s.ranking.findIndex(r => r.nombre === miNombre);
+    vista.innerHTML = `<div class="centro"><div class="grande">🏆</div><h1>¡Fin de la partida!</h1>
+      ${pos >= 0 ? `<p class="sub">Has quedado en el puesto <b>${pos + 1}</b> con ${s.ranking[pos].votos} ${s.ranking[pos].votos === 1 ? "voto" : "votos"}.</p>` : ''}</div>`;
+  }
+}
+</script>
+</body>
+</html>
