@@ -1,43 +1,56 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="ca">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>¿Quién es más probable que…? 📺</title>
+<title>Quant ens coneixem realment? 📺</title>
 <link rel="stylesheet" href="/estilos.css">
 <style>
   body { overflow: hidden; }
-  .pantalla { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4vh 5vw; gap: 3vh; animation: entra 0.4s; }
-  h1 { font-size: 5vw; margin: 0; text-align: center; line-height: 1.1; }
+  .pantalla { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4vh 5vw 11vh; gap: 2.5vh; animation: entra 0.4s; }
+  h1 { font-size: 4.6vw; margin: 0; text-align: center; line-height: 1.1; }
   .sub { color: var(--suave); font-size: 2vw; margin: 0; text-align: center; }
 
-  /* Lobby */
-  .lobby { flex-direction: row; gap: 6vw; }
+  /* Sala d'espera */
+  .lobby { flex-direction: row; gap: 5vw; padding-bottom: 4vh; }
   .qr { background: #fff; padding: 1.5vw; border-radius: 2vw; width: 32vw; max-width: 60vh; }
   .qr img { width: 100%; display: block; }
   .url { font-size: 1.4vw; color: var(--suave); text-align: center; margin-top: 1vh; word-break: break-all; }
-  .lado { display: flex; flex-direction: column; gap: 3vh; max-width: 50vw; }
-  .chips { display: flex; flex-wrap: wrap; gap: 1vw; }
-  .chip { font-size: 2vw; padding: 0.5em 1em; border-radius: 999px; background: var(--c, var(--tarjeta)); font-weight: 700; animation: entra 0.4s; display: flex; align-items: center; gap: 0.4em; }
+  .lado { display: flex; flex-direction: column; gap: 3vh; max-width: 52vw; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.8vw; justify-content: center; }
+  .lado .chips { justify-content: flex-start; }
+  .chip { font-size: 1.8vw; padding: 0.45em 0.9em; border-radius: 999px; background: var(--c, var(--tarjeta)); font-weight: 700; animation: entra 0.4s; display: flex; align-items: center; gap: 0.4em; }
   .chip.off { opacity: 0.35; }
+  .chip.pendent { background: transparent; border: 2px dashed rgba(255,255,255,.3); color: rgba(255,255,255,.45); animation: none; }
   .chip.votado::after { content: '✓'; }
   .chip .x { font-size: 0.7em; opacity: 0; cursor: pointer; }
   .chip:hover .x { opacity: 0.8; }
 
   /* Pregunta */
-  .num { font-size: 1.8vw; color: var(--acento); font-weight: 800; letter-spacing: 0.1em; }
+  .num { font-size: 1.7vw; color: var(--acento); font-weight: 800; letter-spacing: 0.1em; display: flex; gap: 1.5vw; align-items: center; }
+  .cat { background: var(--tarjeta); color: #fff; padding: 0.3em 0.9em; border-radius: 999px; letter-spacing: 0; font-weight: 700; }
   .pregunta h1 { max-width: 85vw; }
-  .contador { font-size: 9vw; font-weight: 900; line-height: 1; }
+  .contador { font-size: 8vw; font-weight: 900; line-height: 1; }
+  .prota { font-size: 2vw; background: var(--acento); color: #2a0f4a; padding: 0.4em 1em; border-radius: 999px; font-weight: 800; }
 
-  /* Resultados */
-  .barras { width: 80vw; display: flex; flex-direction: column; gap: 1.2vh; }
-  .fila { display: grid; grid-template-columns: 18vw 1fr 4vw; align-items: center; gap: 1.5vw; font-size: 2.3vw; font-weight: 700; }
+  /* Resultats de vot */
+  .barras { width: 80vw; display: flex; flex-direction: column; gap: 1vh; }
+  .fila { display: grid; grid-template-columns: 16vw 1fr 4vw; align-items: center; gap: 1.5vw; font-size: 2.1vw; font-weight: 700; }
   .fila .nombre { text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pista { height: 4.2vh; background: var(--tarjeta); border-radius: 1vh; overflow: hidden; }
+  .pista { height: 3.6vh; background: var(--tarjeta); border-radius: 1vh; overflow: hidden; }
   .relleno { height: 100%; width: 0; background: var(--c); border-radius: 1vh; transition: width 1s cubic-bezier(.2,.8,.2,1); }
   .fila.ganadora .nombre::before { content: '👑 '; }
   .fila.ganadora { animation: late 0.8s 1s 2; }
-  .ganadora-txt { font-size: 3.5vw; font-weight: 900; color: var(--acento); }
+  .ganadora-txt { font-size: 3.2vw; font-weight: 900; color: var(--acento); }
+
+  /* Resultats de resposta oberta */
+  .targetes { width: 90vw; display: grid; grid-template-columns: repeat(auto-fit, minmax(26vw, 1fr)); gap: 1.4vw; }
+  .targeta { background: var(--tarjeta); border-left: 0.6vw solid var(--c); border-radius: 1.2vw; padding: 1.2vw 1.5vw; animation: entra .5s backwards; }
+  .targeta .t { font-size: 1.9vw; font-weight: 700; line-height: 1.2; }
+  .targeta .qui { font-size: 1.3vw; color: var(--suave); margin-top: .6vh; }
+  .targeta.prota-resp { grid-column: 1 / -1; background: var(--acento); color: #2a0f4a; border-left-color: #2a0f4a; text-align: center; }
+  .targeta.prota-resp .t { font-size: 2.8vw; }
+  .targeta.prota-resp .qui { color: #2a0f4a; font-weight: 700; }
 
   /* Final */
   .podio { display: flex; align-items: flex-end; gap: 2vw; }
@@ -45,7 +58,7 @@
   .escalon .bloque { background: var(--c); border-radius: 1.5vw 1.5vw 0 0; display: flex; align-items: flex-start; justify-content: center; padding-top: 2vh; font-size: 5vw; }
   .resto { color: var(--suave); font-size: 1.8vw; text-align: center; }
 
-  /* Controles */
+  /* Controls */
   .controles { position: fixed; right: 2vw; bottom: 2vh; display: flex; gap: 1vw; z-index: 2; }
   .controles button { font-size: 1.4vw; }
   .ayuda { position: fixed; left: 2vw; bottom: 2vh; font-size: 1.1vw; color: var(--suave); }
@@ -56,41 +69,58 @@
 
   <div class="controles">
     <button class="secundario" id="btnReiniciar">↺ Reiniciar</button>
-    <button id="btnSiguiente">Empezar ▶</button>
+    <button id="btnSiguiente">Començar ▶</button>
   </div>
-  <div class="ayuda">Espacio / → = siguiente · F = pantalla completa</div>
+  <div class="ayuda">Espai / → = següent · F = pantalla completa</div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
 const socket = io();
 const app = document.getElementById('app');
 const btnSig = document.getElementById('btnSiguiente');
-let estado = null;
+let estat = null;
 let url = '';
-fetch('/info').then(r => r.json()).then(d => { url = d.url; if (estado) pintar(); });
+fetch('/info').then(r => r.json()).then(d => { url = d.url; if (estat) pintar(); });
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Cada jugadora mantiene siempre el mismo color
-const colorDe = nombre => {
-  const i = estado.jugadoras.findIndex(j => j.nombre === nombre);
-  return 'c' + ((i >= 0 ? i : estado.opciones.indexOf(nombre)) % 10);
+const vots = n => n + (n === 1 ? ' vot' : ' vots');
+// Cada jugadora té sempre el mateix color (segons la llista de noms)
+const colorDe = nom => {
+  let i = estat.noms.findIndex(n => n.toLowerCase() === String(nom).toLowerCase());
+  if (i < 0) i = estat.noms.length + estat.jugadores.findIndex(j => j.nom === nom);
+  if (i < 0) i = estat.opcions.indexOf(nom);
+  return 'c' + (Math.max(i, 0) % 10);
 };
 
-socket.on('estado', s => { const cambioFase = !estado || estado.fase !== s.fase || estado.indice !== s.indice; estado = s; pintar(cambioFase); });
+socket.on('estat', s => {
+  const canvi = !estat || estat.fase !== s.fase || estat.index !== s.index;
+  estat = s; pintar(canvi);
+});
 
-function chips(conVoto) {
-  return `<div class="chips">${estado.jugadoras.map(j => `
-    <div class="chip ${colorDe(j.nombre)} ${j.conectada ? '' : 'off'} ${conVoto && j.haVotado ? 'votado' : ''}">
-      ${esc(j.nombre)} ${estado.fase === 'lobby' ? `<span class="x" onclick="expulsar('${j.id}')">✕</span>` : ''}
+function chips(ambResposta) {
+  return `<div class="chips">${estat.jugadores.map(j => `
+    <div class="chip ${colorDe(j.nom)} ${j.connectada ? '' : 'off'} ${ambResposta && j.haRespost ? 'votado' : ''}">
+      ${esc(j.nom)} ${estat.fase === 'lobby' ? `<span class="x" onclick="expulsar('${j.id}')">✕</span>` : ''}
     </div>`).join('')}</div>`;
 }
 
-function pintar(cambioFase = true) {
-  const s = estado;
-  btnSig.textContent = { lobby: 'Empezar ▶', pregunta: 'Ver resultados ▶', resultados: s.indice + 1 >= s.total ? 'Ver ranking final 🏆' : 'Siguiente pregunta ▶', final: '' }[s.fase];
+function capcalera(s) {
+  return `<div class="num">PREGUNTA ${s.index + 1} / ${s.total}${s.categoria ? `<span class="cat">${esc(s.categoria)}</span>` : ''}</div>`;
+}
+
+function pintar(canvi = true) {
+  const s = estat;
+  btnSig.textContent = {
+    lobby: 'Començar ▶',
+    pregunta: 'Veure resultats ▶',
+    resultats: s.index + 1 >= s.total ? 'Rànquing final 🏆' : 'Següent pregunta ▶',
+    final: ''
+  }[s.fase];
   btnSig.classList.toggle('oculto', s.fase === 'final');
 
   if (s.fase === 'lobby') {
+    const dins = new Set(s.jugadores.map(j => j.nom.toLowerCase()));
+    const falten = s.noms.filter(n => !dins.has(n.toLowerCase()));
     app.innerHTML = `
       <div class="pantalla lobby">
         <div>
@@ -98,35 +128,52 @@ function pintar(cambioFase = true) {
           <div class="url">${esc(url)}</div>
         </div>
         <div class="lado">
-          <h1 style="text-align:left">¿Quién es más probable que…? 🥂</h1>
-          <p class="sub" style="text-align:left">Escanea el QR con el móvil y pon tu nombre</p>
-          <p class="sub" style="text-align:left"><b>${s.jugadoras.length}</b> conectadas · ${s.total} preguntas</p>
-          ${chips(false)}
+          <h1 style="text-align:left">Quant ens coneixem realment? 💗</h1>
+          <p class="sub" style="text-align:left">Escaneja el QR amb el mòbil i tria el teu nom</p>
+          <p class="sub" style="text-align:left"><b>${s.jugadores.length}</b> dins · ${s.total} preguntes</p>
+          <div class="chips">
+            ${s.jugadores.map(j => `<div class="chip ${colorDe(j.nom)} ${j.connectada ? '' : 'off'}">${esc(j.nom)} <span class="x" onclick="expulsar('${j.id}')">✕</span></div>`).join('')}
+            ${falten.map(n => `<div class="chip pendent">${esc(n)}</div>`).join('')}
+          </div>
         </div>
       </div>`;
   } else if (s.fase === 'pregunta') {
-    const conectadas = s.jugadoras.filter(j => j.conectada).length;
+    const connectades = s.jugadores.filter(j => j.connectada).length;
     app.innerHTML = `
       <div class="pantalla pregunta">
-        <div class="num">PREGUNTA ${s.indice + 1} / ${s.total}</div>
+        ${capcalera(s)}
         <h1>${esc(s.pregunta)}</h1>
-        <div class="contador">${s.numVotos}<span style="font-size:.4em;color:var(--suave)"> / ${conectadas}</span></div>
-        <p class="sub">han votado</p>
+        ${s.tipus === 'oberta' ? `<div class="prota">✍️ Escriviu la resposta al mòbil${s.protagonista ? ` · ${esc(s.protagonista)}, tu posa la de veritat 🤭` : ''}</div>` : ''}
+        <div class="contador">${s.numRespostes}<span style="font-size:.4em;color:var(--suave)"> / ${connectades}</span></div>
+        <p class="sub">${s.tipus === 'oberta' ? 'han respost' : 'han votat'}</p>
         ${chips(true)}
       </div>`;
-  } else if (s.fase === 'resultados') {
-    if (!cambioFase) return; // no repetir la animación
-    const max = Math.max(1, ...Object.values(s.recuento));
-    const orden = Object.entries(s.recuento).sort((a, b) => b[1] - a[1]);
-    const top = orden[0] && orden[0][1] > 0 ? orden.filter(o => o[1] === orden[0][1]).map(o => o[0]) : [];
+  } else if (s.fase === 'resultats' && s.tipus === 'oberta') {
+    if (!canvi) return;
+    const r = s.respostesText;
     app.innerHTML = `
       <div class="pantalla">
-        <div class="num">PREGUNTA ${s.indice + 1} / ${s.total}</div>
-        <h1 style="font-size:3.2vw">${esc(s.pregunta)}</h1>
-        <div class="ganadora-txt">${top.length ? (top.length > 1 ? 'Empate: ' : '') + top.map(esc).join(' y ') + ' 🎉' : 'Nadie ha votado 🙈'}</div>
-        <div class="barras">${orden.map(([nombre, n]) => `
-          <div class="fila ${colorDe(nombre)} ${top.includes(nombre) ? 'ganadora' : ''}">
-            <div class="nombre">${esc(nombre)}</div>
+        ${capcalera(s)}
+        <h1 style="font-size:3vw">${esc(s.pregunta)}</h1>
+        ${r.length ? `<div class="targetes">${r.map((x, i) => `
+          <div class="targeta ${colorDe(x.nom)} ${x.esProta ? 'prota-resp' : ''}" style="animation-delay:${i * 0.15}s">
+            <div class="t">${esc(x.text)}</div>
+            <div class="qui">${x.esProta ? '✅ La resposta de ' + esc(x.nom) : '— ' + esc(x.nom)}</div>
+          </div>`).join('')}</div>` : '<div class="ganadora-txt">Ningú ha respost 🙈</div>'}
+      </div>`;
+  } else if (s.fase === 'resultats') {
+    if (!canvi) return; // no repetir l'animació
+    const max = Math.max(1, ...Object.values(s.recompte));
+    const ordre = Object.entries(s.recompte).sort((a, b) => b[1] - a[1]);
+    const top = ordre[0] && ordre[0][1] > 0 ? ordre.filter(o => o[1] === ordre[0][1]).map(o => o[0]) : [];
+    app.innerHTML = `
+      <div class="pantalla">
+        ${capcalera(s)}
+        <h1 style="font-size:3vw">${esc(s.pregunta)}</h1>
+        <div class="ganadora-txt">${top.length ? (top.length > 1 ? 'Empat: ' : '') + top.map(esc).join(' i ') + ' 🎉' : 'Ningú ha votat 🙈'}</div>
+        <div class="barras">${ordre.map(([nom, n]) => `
+          <div class="fila ${colorDe(nom)} ${top.includes(nom) ? 'ganadora' : ''}">
+            <div class="nombre">${esc(nom)}</div>
             <div class="pista"><div class="relleno" data-w="${n / max * 100}"></div></div>
             <div>${n}</div>
           </div>`).join('')}
@@ -135,29 +182,29 @@ function pintar(cambioFase = true) {
     requestAnimationFrame(() => requestAnimationFrame(() =>
       document.querySelectorAll('.relleno').forEach(el => el.style.width = el.dataset.w + '%')));
   } else if (s.fase === 'final') {
-    const r = s.ranking;
-    const podio = [r[1], r[0], r[2]].filter(Boolean);
-    const alturas = { 0: '38vh', 1: '28vh', 2: '20vh' };
+    const r = s.ranquing;
+    const podi = [r[1], r[0], r[2]].filter(Boolean);
+    const altures = { 0: '36vh', 1: '26vh', 2: '18vh' };
     app.innerHTML = `
       <div class="pantalla">
-        <h1>🏆 La más votada de la noche 🏆</h1>
-        <div class="podio">${podio.map(p => { const pos = r.indexOf(p); return `
-          <div class="escalon ${colorDe(p.nombre)}">
-            <div>${esc(p.nombre)}</div><div style="font-size:.7em;color:var(--suave)">${p.votos} ${p.votos === 1 ? "voto" : "votos"}</div>
-            <div class="bloque" style="height:${alturas[pos]}">${['🥇','🥈','🥉'][pos]}</div>
+        <h1>🏆 La més votada de la nit 🏆</h1>
+        <div class="podio">${podi.map(p => { const pos = r.indexOf(p); return `
+          <div class="escalon ${colorDe(p.nom)}">
+            <div>${esc(p.nom)}</div><div style="font-size:.7em;color:var(--suave)">${vots(p.vots)}</div>
+            <div class="bloque" style="height:${altures[pos]}">${['🥇','🥈','🥉'][pos]}</div>
           </div>`; }).join('')}
         </div>
-        <div class="resto">${r.slice(3).map((p, i) => `${i + 4}. ${esc(p.nombre)} (${p.votos})`).join(' · ')}</div>
+        <div class="resto">${r.slice(3).map((p, i) => `${i + 4}. ${esc(p.nom)} (${p.vots})`).join(' · ')}</div>
       </div>`;
   }
 }
 
-function siguiente() { socket.emit('host:siguiente'); }
-function expulsar(id) { if (confirm('¿Quitar a esta jugadora?')) socket.emit('host:expulsar', id); }
-btnSig.onclick = siguiente;
-document.getElementById('btnReiniciar').onclick = () => { if (confirm('¿Reiniciar la partida? (las jugadoras siguen conectadas)')) socket.emit('host:reiniciar'); };
+function seguent() { socket.emit('host:seguent'); }
+function expulsar(id) { if (confirm('Llevar aquesta jugadora?')) socket.emit('host:expulsar', id); }
+btnSig.onclick = seguent;
+document.getElementById('btnReiniciar').onclick = () => { if (confirm('Reiniciar la partida? (les jugadores continuen connectades)')) socket.emit('host:reiniciar'); };
 document.addEventListener('keydown', e => {
-  if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); if (estado.fase !== 'final') siguiente(); }
+  if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); if (estat.fase !== 'final') seguent(); }
   if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 });
 </script>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="ca">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -8,25 +8,32 @@
 <link rel="stylesheet" href="/estilos.css">
 <style>
   body { min-height: 100%; }
-  main { max-width: 480px; margin: 0 auto; padding: 24px 18px 40px; display: flex; flex-direction: column; gap: 18px; min-height: 100vh; }
-  .cabecera { display: flex; justify-content: space-between; align-items: center; color: var(--suave); font-size: 14px; }
-  .yo { background: var(--tarjeta); padding: 6px 12px; border-radius: 999px; font-weight: 700; color: #fff; }
-  h1 { margin: 0; font-size: 26px; line-height: 1.2; }
+  main { max-width: 480px; margin: 0 auto; padding: 24px 18px 40px; display: flex; flex-direction: column; gap: 16px; min-height: 100vh; }
+  .cabecera { display: flex; justify-content: space-between; align-items: center; color: var(--suave); font-size: 14px; gap: 8px; }
+  .yo { background: var(--tarjeta); padding: 6px 12px; border-radius: 999px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .cat { font-size: 13px; font-weight: 700; color: var(--acento); }
+  h1 { margin: 0; font-size: 25px; line-height: 1.2; }
   .centro { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 16px; animation: entra .3s; }
-  .grande { font-size: 64px; }
-  input { font: inherit; font-size: 22px; width: 100%; padding: 16px; border-radius: 14px; border: 2px solid transparent; background: #fff; color: #2a0f4a; text-align: center; }
-  input:focus { outline: none; border-color: var(--acento); }
+  .grande { font-size: 60px; }
+  input, textarea { font: inherit; font-size: 20px; width: 100%; padding: 14px; border-radius: 14px; border: 2px solid transparent; background: #fff; color: #2a0f4a; }
+  input { text-align: center; }
+  textarea { resize: none; min-height: 110px; }
+  input:focus, textarea:focus { outline: none; border-color: var(--acento); }
   .error { color: #ff8fa3; min-height: 1.2em; font-weight: 600; }
-  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; animation: entra .3s; }
-  .opciones button { background: var(--c); color: #fff; font-size: 20px; padding: 26px 10px; border-radius: 18px; box-shadow: 0 5px 0 rgba(0,0,0,.25); text-shadow: 0 1px 2px rgba(0,0,0,.3); word-break: break-word; }
+  .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; animation: entra .3s; width: 100%; }
+  .opciones button { background: var(--c); color: #fff; font-size: 19px; padding: 22px 8px; border-radius: 18px; box-shadow: 0 5px 0 rgba(0,0,0,.25); text-shadow: 0 1px 2px rgba(0,0,0,.3); word-break: break-word; }
   .opciones button.elegida { outline: 4px solid #fff; outline-offset: 2px; }
   .opciones.bloqueada button:not(.elegida) { opacity: .35; }
+  .opciones button:disabled { opacity: .25; box-shadow: none; }
   .sub { color: var(--suave); margin: 0; }
+  .avis { background: var(--acento); color: #2a0f4a; font-weight: 800; padding: 10px 14px; border-radius: 12px; text-align: center; }
+  .enviada { background: var(--tarjeta); border-radius: 14px; padding: 16px; font-size: 19px; font-weight: 600; }
+  .altre { background: none; color: var(--suave); text-decoration: underline; font-weight: 600; padding: 6px; }
 </style>
 </head>
 <body>
 <main>
-  <div class="cabecera"><span id="progreso"></span><span class="yo oculto" id="yo"></span></div>
+  <div class="cabecera"><span id="progres"></span><span class="yo oculto" id="yo"></span></div>
   <div id="vista" style="display:contents"></div>
 </main>
 
@@ -35,87 +42,132 @@
 const socket = io();
 const vista = document.getElementById('vista');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const colorDe = (nom, i) => {
+  const k = estat.noms.findIndex(n => n.toLowerCase() === String(nom).toLowerCase());
+  return 'c' + ((k >= 0 ? k : i) % 10);
+};
 
-// Identificador guardado en el móvil para no perder la sesión si se bloquea la pantalla
-let miId = localStorage.getItem('jugadoraId');
-if (!miId) { miId = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('jugadoraId', miId); }
-let miNombre = null;
-let miVoto = null;
-let estado = null;
-let indiceVisto = null;
+// Identificador guardat al mòbil per no perdre la sessió si es bloqueja la pantalla
+let meuId = localStorage.getItem('jugadoraId');
+if (!meuId) { meuId = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('jugadoraId', meuId); }
+let meuNom = null;
+let resposta = null;
+let estat = null;
+let indexVist = null;
+let altreNom = false;
+let clauPintada = null; // evita repintar (i esborrar el que s'està escrivint) si no ha canviat res important
 
 socket.on('connect', () => {
-  socket.emit('reconectar', { id: miId }, r => {
-    if (r.ok) { miNombre = r.nombre; miVoto = r.voto; }
-    pintar();
+  socket.emit('reconnectar', { id: meuId }, r => {
+    if (r.ok) { meuNom = r.nom; resposta = r.resposta; }
+    pintar(true);
   });
 });
-socket.on('estado', s => {
-  if (s.indice !== indiceVisto) { miVoto = null; indiceVisto = s.indice; }
-  estado = s; pintar();
+socket.on('estat', s => {
+  if (s.index !== indexVist) { resposta = null; indexVist = s.index; }
+  estat = s; pintar();
 });
-socket.on('expulsada', id => { if (id === miId) { miNombre = null; pintar(); } });
+socket.on('expulsada', id => { if (id === meuId) { meuNom = null; pintar(true); } });
 
-function unirse(e) {
-  e.preventDefault();
-  const nombre = document.getElementById('nombre').value;
-  socket.emit('unirse', { id: miId, nombre }, r => {
-    if (r.ok) { miNombre = r.nombre; pintar(); }
-    else document.getElementById('error').textContent = r.error;
+function unir(nom) {
+  socket.emit('unir', { id: meuId, nom }, r => {
+    if (r.ok) { meuNom = r.nom; pintar(true); }
+    else { const e = document.getElementById('error'); if (e) e.textContent = r.error; }
   });
 }
 
-function votar(opcion) {
-  if (miVoto) return;
-  miVoto = opcion; pintar();
+function respondre(valor) {
+  if (resposta) return;
+  resposta = valor; pintar(true);
   if (navigator.vibrate) navigator.vibrate(40);
-  socket.emit('votar', opcion, r => { if (!r.ok) { miVoto = null; pintar(); } });
+  socket.emit('respondre', valor, r => { if (!r.ok) { resposta = null; pintar(true); } });
 }
 
-function pintar() {
-  if (!estado) return;
-  const s = estado;
+function pintar(forcar = false) {
+  if (!estat) return;
+  const s = estat;
   const yo = document.getElementById('yo');
-  yo.textContent = miNombre || ''; yo.classList.toggle('oculto', !miNombre);
-  document.getElementById('progreso').textContent = s.indice >= 0 && s.fase !== 'final' ? `Pregunta ${s.indice + 1}/${s.total}` : '';
+  yo.textContent = meuNom || ''; yo.classList.toggle('oculto', !meuNom);
+  document.getElementById('progres').textContent = s.index >= 0 && s.fase !== 'final' ? `Pregunta ${s.index + 1}/${s.total}` : '';
 
-  if (!miNombre) {
-    if (document.getElementById('nombre')) return; // no borrar lo que se está escribiendo
-    vista.innerHTML = `
-      <form class="centro" onsubmit="unirse(event)">
+  const ocupats = s.jugadores.filter(j => j.connectada).map(j => j.nom.toLowerCase());
+  const clau = JSON.stringify([meuNom, s.fase, s.index, resposta, altreNom, !meuNom && ocupats]);
+  if (!forcar && clau === clauPintada) {
+    const info = document.getElementById('info');
+    if (info) info.textContent = `Enviat! Esperant la resta… (${s.numRespostes}/${s.jugadores.filter(j => j.connectada).length})`;
+    return;
+  }
+  clauPintada = clau;
+
+  if (!meuNom) {
+    vista.innerHTML = altreNom || !s.noms.length ? `
+      <form class="centro" id="formNom">
         <div class="grande">👋</div>
-        <h1>¿Quién eres?</h1>
-        <input id="nombre" maxlength="20" placeholder="Tu nombre" autocomplete="off" autofocus>
+        <h1>Com et dius?</h1>
+        <input id="nom" maxlength="20" placeholder="El teu nom" autocomplete="off" autofocus>
         <button style="width:100%;font-size:20px">Entrar</button>
+        ${s.noms.length ? '<button type="button" class="altre" id="tornar">← Tornar a la llista</button>' : ''}
         <div class="error" id="error"></div>
-      </form>`;
+      </form>` : `
+      <div class="centro">
+        <div class="grande">👋</div>
+        <h1>Qui eres?</h1>
+        <div class="opciones">${s.noms.map((n, i) => `
+          <button class="${colorDe(n, i)}" data-n="${esc(n)}" ${ocupats.includes(n.toLowerCase()) ? 'disabled' : ''}>${esc(n)}</button>`).join('')}
+        </div>
+        <button class="altre" id="altre">No estic a la llista</button>
+        <div class="error" id="error"></div>
+      </div>`;
+    vista.querySelectorAll('[data-n]').forEach(b => b.onclick = () => unir(b.dataset.n));
+    const f = document.getElementById('formNom'); if (f) f.onsubmit = e => { e.preventDefault(); unir(document.getElementById('nom').value); };
+    const a = document.getElementById('altre'); if (a) a.onclick = () => { altreNom = true; pintar(true); };
+    const t = document.getElementById('tornar'); if (t) t.onclick = () => { altreNom = false; pintar(true); };
     return;
   }
 
+  const cat = s.categoria ? `<div class="cat">${esc(s.categoria)}</div>` : '';
+  const info = `<p class="sub" id="info">Enviat! Esperant la resta… (${s.numRespostes})</p>`;
+
   if (s.fase === 'lobby') {
-    vista.innerHTML = `<div class="centro"><div class="grande">🥂</div><h1>¡Dentro, ${esc(miNombre)}!</h1><p class="sub">Mira la tele, la partida empieza enseguida.</p></div>`;
-  } else if (s.fase === 'pregunta') {
-    const colores = Object.fromEntries(s.jugadoras.map((j, i) => [j.nombre, i]));
+    vista.innerHTML = `<div class="centro"><div class="grande">🥂</div><h1>Ja estàs dins, ${esc(meuNom)}!</h1><p class="sub">Mira la tele, la partida comença de seguida.</p></div>`;
+  } else if (s.fase === 'pregunta' && s.tipus === 'oberta') {
+    const soc = s.protagonista === meuNom;
     vista.innerHTML = `
-      <h1>${esc(s.pregunta)}</h1>
-      <p class="sub">${miVoto ? '¡Voto enviado! Esperando al resto… (' + s.numVotos + ' votos)' : 'Toca para votar'}</p>
-      <div class="opciones ${miVoto ? 'bloqueada' : ''}">
-        ${s.opciones.map((o, i) => `<button class="c${(o in colores ? colores[o] : i) % 10} ${miVoto === o ? 'elegida' : ''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}
+      ${cat}<h1>${esc(s.pregunta)}</h1>
+      ${soc ? '<div class="avis">🤭 Aquesta va de tu! Escriu la resposta de veritat</div>' : ''}
+      ${resposta ? `<div class="enviada">“${esc(resposta)}”</div>${info}` : `
+        <form id="formResp" style="display:flex;flex-direction:column;gap:12px">
+          <textarea id="resp" maxlength="140" placeholder="Escriu la teua resposta…"></textarea>
+          <button style="font-size:20px">Enviar</button>
+        </form>`}`;
+    const f = document.getElementById('formResp');
+    if (f) f.onsubmit = e => { e.preventDefault(); const v = document.getElementById('resp').value.trim(); if (v) respondre(v); };
+  } else if (s.fase === 'pregunta') {
+    vista.innerHTML = `
+      ${cat}<h1>${esc(s.pregunta)}</h1>
+      ${resposta ? info : '<p class="sub">Toca per a votar</p>'}
+      <div class="opciones ${resposta ? 'bloqueada' : ''}">
+        ${s.opcions.map((o, i) => `<button class="${colorDe(o, i)} ${resposta === o ? 'elegida' : ''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}
       </div>`;
-    vista.querySelectorAll('.opciones button').forEach(b => b.onclick = () => votar(b.dataset.o));
-  } else if (s.fase === 'resultados') {
-    const max = Math.max(...Object.values(s.recuento));
-    const top = max > 0 ? Object.keys(s.recuento).filter(k => s.recuento[k] === max) : [];
-    const soyYo = top.includes(miNombre);
+    vista.querySelectorAll('[data-o]').forEach(b => b.onclick = () => respondre(b.dataset.o));
+  } else if (s.fase === 'resultats' && s.tipus === 'oberta') {
+    vista.innerHTML = `<div class="centro"><div class="grande">👀</div>
+      <h1>Mireu les respostes a la tele!</h1>
+      <p class="sub">${resposta ? 'Tu has posat: “' + esc(resposta) + '”' : 'No has arribat a respondre'}</p></div>`;
+  } else if (s.fase === 'resultats') {
+    const max = Math.max(...Object.values(s.recompte));
+    const top = max > 0 ? Object.keys(s.recompte).filter(k => s.recompte[k] === max) : [];
+    const socJo = top.includes(meuNom);
     vista.innerHTML = `<div class="centro">
-      <div class="grande">${soyYo ? '😱' : '👀'}</div>
-      <h1>${soyYo ? '¡Te han votado a ti!' : top.length ? 'Ha ganado ' + top.map(esc).join(' y ') : 'Nadie ha votado'}</h1>
-      <p class="sub">${miVoto ? 'Tú votaste a ' + esc(miVoto) : 'No llegaste a votar'}</p>
+      <div class="grande">${socJo ? '😱' : '👀'}</div>
+      <h1>${socJo ? 'T\'han votat a tu!' : top.length ? 'Ha guanyat ' + top.map(esc).join(' i ') : 'Ningú ha votat'}</h1>
+      <p class="sub">${resposta ? 'Tu has votat ' + esc(resposta) : 'No has arribat a votar'}</p>
       <p class="sub">Mira la tele 📺</p></div>`;
   } else if (s.fase === 'final') {
-    const pos = s.ranking.findIndex(r => r.nombre === miNombre);
-    vista.innerHTML = `<div class="centro"><div class="grande">🏆</div><h1>¡Fin de la partida!</h1>
-      ${pos >= 0 ? `<p class="sub">Has quedado en el puesto <b>${pos + 1}</b> con ${s.ranking[pos].votos} ${s.ranking[pos].votos === 1 ? "voto" : "votos"}.</p>` : ''}</div>`;
+    const pos = s.ranquing.findIndex(r => r.nom === meuNom);
+    const v = pos >= 0 ? s.ranquing[pos].vots : 0;
+    vista.innerHTML = `<div class="centro"><div class="grande">🏆</div><h1>Fi de la partida!</h1>
+      ${pos >= 0 ? `<p class="sub">Has quedat en la posició <b>${pos + 1}</b> amb ${v} ${v === 1 ? 'vot' : 'vots'}.</p>` : ''}</div>`;
   }
 }
 </script>

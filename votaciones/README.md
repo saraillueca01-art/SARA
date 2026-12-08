@@ -1,29 +1,33 @@
-# 🥂 ¿Quién es más probable que…? — juego de votaciones entre amigas
+# 💗 Quant ens coneixem realment? — joc de votacions entre amigues
 
-Estilo Kahoot: la **tele** muestra las preguntas y cada amiga **vota desde su móvil** escaneando un QR.
+Estil Kahoot: la **tele** mostra les preguntes i cadascuna **vota des del mòbil** escanejant un QR.
 
-## Cómo jugar
+## Com jugar
 
-1. En el portátil conectado a la tele (y a la **misma WiFi** que los móviles):
+1. Al portàtil connectat a la tele (i a la **mateixa WiFi** que els mòbils):
    ```bash
    cd votaciones
-   npm install      # solo la primera vez
+   npm install      # només la primera vegada
    npm start
    ```
-2. Abre `http://localhost:3000` en el navegador del portátil y ponlo en la tele (tecla **F** = pantalla completa).
-3. Cada una escanea el QR, escribe su nombre y entra.
-4. Pulsa **Empezar** (o barra espaciadora / flecha →).
-   - Cuando han votado todas, los resultados salen solos. Si alguna tarda, pulsa *Ver resultados*.
-   - Al final aparece el podio de **la más votada de la noche**.
+2. Obri `http://localhost:3000` al navegador del portàtil i posa'l a la tele (tecla **F** = pantalla completa).
+3. Cadascuna escaneja el QR i toca el seu nom.
+4. Prem **Començar** (o la barra d'espai / fletxa →).
+   - Quan han respost totes, els resultats ixen sols. Si alguna tarda, prem *Veure resultats*.
+   - Al final ix el podi de **la més votada de la nit**.
 
-Si un móvil se bloquea o se recarga la página, vuelve a entrar solo con su nombre.
+Si un mòbil es bloqueja o es recarrega, torna a entrar sol. Si una canvia de mòbil, pot tornar a tocar el seu nom.
 
-## Cambiar las preguntas
+## Canviar preguntes i noms
 
-Edita `preguntas.json`. Cada pregunta puede ser:
+Tot està a `preguntas.json`:
 
-- Un texto → se vota entre las jugadoras: `"¿Quién es más probable que…?"`
-- Un objeto con opciones propias:
-  `{ "texto": "¿Qué plan preferís?", "opciones": ["Cena", "Discoteca"] }`
+- `noms`: la llista de noms que ix al mòbil per a entrar.
+- `categories`: cada categoria té un `nom` i les seues `preguntes`. Cada pregunta pot ser:
+  - Un text → es vota entre les jugadores: `"Qui és la més dramàtica?"`
+  - Resposta oberta → cadascuna escriu la seua resposta i es mostren totes a la tele:
+    `{ "text": "Quin és el menjar preferit de {X}?", "tipus": "oberta" }`
+    `{X}` es canvia per una jugadora a l'atzar (cada vegada una diferent); ella escriu la resposta de veritat i ix destacada.
+  - Amb opcions pròpies: `{ "text": "Quin pla preferiu?", "opcions": ["Sopar", "Discoteca"] }`
 
-Tras editar, pulsa **Reiniciar** en la tele (no hace falta reiniciar el servidor).
+Després d'editar, prem **Reiniciar** a la tele (no cal reiniciar el servidor).

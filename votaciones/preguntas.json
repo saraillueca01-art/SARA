@@ -1,55 +1,85 @@
-[
-  "¿Quién es más probable que llegue tarde a su propia boda?",
-  "¿Quién es más probable que se haga famosa?",
-  "¿Quién es más probable que se quede dormida en una fiesta?",
-  "¿Quién es más probable que mande un audio de 5 minutos?",
-  "¿Quién es más probable que se case primero?",
-  "¿Quién es más probable que llore viendo una película de Disney?",
-  "¿Quién es más probable que se pierda en su propia ciudad?",
-  "¿Quién es más probable que se gaste el sueldo en ropa el primer día?",
-  "¿Quién es más probable que se apunte al gimnasio y no vaya nunca?",
-  "¿Quién es más probable que hable con su ex a las 3 de la mañana?",
-  "¿Quién es más probable que se mude a otro país?",
-  "¿Quién es más probable que tenga más hijos?",
-  "¿Quién es más probable que se olvide de un cumpleaños?",
-  "¿Quién es más probable que sobreviva a un apocalipsis zombi?",
-  "¿Quién es más probable que muera la primera en una peli de terror?",
-  "¿Quién es más probable que se haga un tatuaje del que se arrepienta?",
-  "¿Quién es más probable que se líe con alguien en una boda?",
-  "¿Quién es más probable que deje a alguien en visto?",
-  "¿Quién es más probable que tarde dos horas en arreglarse?",
-  "¿Quién es más probable que acabe siendo jefa?",
-  "¿Quién es más probable que se coma la comida de otra sin preguntar?",
-  "¿Quién es más probable que pierda el móvil de fiesta?",
-  "¿Quién es más probable que stalkee al nuevo ligue de una amiga?",
-  "¿Quién es más probable que organice el próximo viaje?",
-  "¿Quién es más probable que se ría en el momento más serio?",
-  "¿Quién es más probable que tenga un perro con nombre de persona?",
-  "¿Quién es más probable que gane un concurso de la tele?",
-  "¿Quién es más probable que cuente un secreto sin querer?",
-  "¿Quién es más probable que se enamore en una semana?",
-  "¿Quién es más probable que baile encima de una mesa?",
-  "¿Quién es más probable que salga en las noticias?",
-  "¿Quién es más probable que se vaya sin despedirse de la fiesta?",
-  "¿Quién es más probable que tenga 20 plantas en casa?",
-  "¿Quién es más probable que se haga influencer?",
-  "¿Quién es más probable que se quede sin batería siempre?",
-  "¿Quién es más probable que conteste a todo con stickers?",
-  "¿Quién es más probable que se quede a vivir en casa de sus padres hasta los 40?",
-  "¿Quién es más probable que dé el mejor consejo amoroso?",
-  "¿Quién es más probable que se tire en paracaídas?",
-  "¿Quién es más probable que vuelva con su ex?",
-  "¿Quién es más probable que se coma un plato picantísimo por una apuesta?",
-  "¿Quién es más probable que monte el drama del año?",
-  "¿Quién es más probable que se haga millonaria?",
-  "¿Quién es más probable que tenga la casa más ordenada?",
-  "¿Quién es más probable que cante en un karaoke sin que se lo pidan?",
-  "¿Quién es más probable que se duerma en el cine?",
-  "¿Quién es más probable que se pase la noche en urgencias por una tontería?",
-  "¿Quién es más probable que haga amigos en la cola del baño?",
-  "¿Quién es más probable que siga en este grupo dentro de 50 años?",
-  {
-    "texto": "¿Qué plan preferís para la próxima quedada?",
-    "opciones": ["Cena en casa", "Discoteca", "Escapada rural", "Spa"]
-  }
-]
+{
+  "noms": ["Emma", "Sara I", "Sara S", "Ann", "Natalia", "Rocio", "Lau", "Arantxa", "Luz", "Toni"],
+  "categories": [
+    {
+      "nom": "💗 Quant ens coneixem?",
+      "preguntes": [
+        "Qui és la que més tarda a contestar el WhatsApp?",
+        "Qui és la més probable que arribe tard?",
+        "Qui és la que més gasta en roba?",
+        "Qui és la més dramàtica?",
+        "Qui és la que millor guarda secrets?",
+        "Qui és la que més menteix quan diu «estic arribant»?",
+        "Qui és la que més probablement es casarà primer?",
+        "Qui és la més despistada?",
+        "Qui és la que més fotos fa en una quedada?"
+      ]
+    },
+    {
+      "nom": "🍷 Cotilleig i vida amorosa",
+      "preguntes": [
+        "Qui ha tingut més crushes?",
+        "Qui tornaria amb el seu ex?",
+        "Qui és més probable que s'enamore d'algú que acaba de conéixer?",
+        "Qui ha enviat un missatge i després se n'ha penedit?",
+        "Qui té més possibilitats de tindre un embolic d'una nit?",
+        "Qui és la que més investiga els Instagram dels xics?",
+        "Qui diu que no li agrada ningú però sempre té algú en ment?",
+        "Qui té pitjor gust per als xics?"
+      ]
+    },
+    {
+      "nom": "🤡 Situacions compromeses",
+      "preguntes": [
+        "Qui acabaria en una comissaria per una tonteria?",
+        "Qui seria la primera a perdre el mòbil de festa?",
+        "Qui desapareixeria sense avisar en una nit de festa?",
+        "Qui seria capaç de caure enmig de la discoteca?",
+        "Qui enviaria un àudio de 5 minuts per a explicar una xorrada?",
+        "Qui es faria viral per fer el ridícul?",
+        "Qui acabaria parlant amb un desconegut com si el coneguera de tota la vida?",
+        "Qui es quedaria tancada fora de casa a les 4 de la matinada?"
+      ]
+    },
+    {
+      "nom": "👀 Amb noms i cognoms",
+      "preguntes": [
+        { "text": "Quin va ser el primer xic que li va agradar a {X}?", "tipus": "oberta" },
+        { "text": "On vam conéixer {X}?", "tipus": "oberta" },
+        { "text": "Quin és el major vici de {X}?", "tipus": "oberta" },
+        { "text": "Quina és la frase que més diu {X}?", "tipus": "oberta" },
+        { "text": "Quin és el major ridícul que ha fet {X}?", "tipus": "oberta" },
+        { "text": "Quin és el menjar preferit de {X}?", "tipus": "oberta" },
+        { "text": "Quina va ser l'última obsessió de {X}?", "tipus": "oberta" },
+        { "text": "Quin és el major red flag de {X}?", "tipus": "oberta" }
+      ]
+    },
+    {
+      "nom": "🔥 Qui és més probable que…?",
+      "preguntes": [
+        "Qui és més probable que tinga bessons?",
+        "Qui és més probable que es faça rica?",
+        "Qui és més probable que se'n vaja a viure a un altre país?",
+        "Qui és més probable que es case amb algú que ha conegut de festa?",
+        "Qui és més probable que acabe sent famosa?",
+        "Qui és més probable que es quede dormida en una festa?",
+        "Qui és més probable que es lie amb l'ex d'una amiga?",
+        "Qui és més probable que tinga una doble vida?",
+        "Qui és més probable que es faça un tatuatge impulsivament?",
+        "Qui és més probable que es presente a una cita sense saber ni el nom del xic?"
+      ]
+    },
+    {
+      "nom": "😂 Cultura general del grup",
+      "preguntes": [
+        { "text": "Quin ha sigut el nostre viatge més desastrós?", "tipus": "oberta" },
+        { "text": "Quina és la frase mítica del grup?", "tipus": "oberta" },
+        { "text": "Quin és el lloc on més solem quedar?", "tipus": "oberta" },
+        "Qui va ser l'última a incorporar-se al grup?",
+        { "text": "Quina és l'anècdota que sempre acabem recordant?", "tipus": "oberta" },
+        { "text": "Quin és el major secret que totes coneixem (i podem contar)?", "tipus": "oberta" },
+        { "text": "Quina cançó ens representa com a grup?", "tipus": "oberta" }
+      ]
+    }
+  ]
+}
