@@ -170,8 +170,10 @@ function ipLocal() {
   ips.sort((a, b) => prio(a) - prio(b));
   return ips[0] || 'localhost';
 }
-const URL_JUGAR = process.env.PUBLIC_URL
-  ? process.env.PUBLIC_URL.replace(/\/$/, '') + '/play'
+// En internet (Render posa RENDER_EXTERNAL_URL sola) el QR apunta a l'adreça pública
+const URL_PUBLICA = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL;
+const URL_JUGAR = URL_PUBLICA
+  ? URL_PUBLICA.replace(/\/$/, '') + '/play'
   : `http://${ipLocal()}:${PORT}/play`;
 
 app.get('/qr.svg', async (_req, res) => {
